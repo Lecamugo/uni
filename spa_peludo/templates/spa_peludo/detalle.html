@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Cita Spa - Salud Peluda{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="page-title">
+                    <i class="fas fa-spa me-2"></i>
+                    Detalle de Cita Spa
+                </h2>
+                <a href="{% url 'spa_peludo:lista' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Volver
+                </a>
+            </div>
+
+            <div class="card-custom">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5 class="mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Información de la Cita
+                        </h5>
+                        
+                        <dl class="row">
+                            <dt class="col-sm-4">Cliente:</dt>
+                            <dd class="col-sm-8">{{ cita.cliente.nombre }} {{ cita.cliente.apellido }}</dd>
+
+                            <dt class="col-sm-4">Mascota:</dt>
+                            <dd class="col-sm-8">{{ cita.mascota.nombre }}</dd>
+
+                            <dt class="col-sm-4">Fecha y Hora:</dt>
+                            <dd class="col-sm-8">{{ cita.fecha|date:"d/m/Y H:i" }}</dd>
+
+                            <dt class="col-sm-4">Estado:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-{% if cita.estado == 'completada' %}success{% elif cita.estado == 'cancelada' %}danger{% else %}warning{% endif %}">
+                                    {{ cita.get_estado_display }}
+                                </span>
+                            </dd>
+
+                            <dt class="col-sm-4">Total:</dt>
+                            <dd class="col-sm-8">
+                                <strong>${{ cita.total|floatformat:0 }}</strong>
+                            </dd>
+
+                            {% if cita.observaciones %}
+                            <dt class="col-sm-4">Observaciones:</dt>
+                            <dd class="col-sm-8">{{ cita.observaciones }}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-list me-2"></i>
+                            Servicios
+                        </h5>
+                        
+                        {% if cita.servicios.all %}
+                            <div class="list-group">
+                                {% for servicio in cita.servicios.all %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ servicio.nombre }}</h6>
+                                        <small class="text-muted">{{ servicio.duracion_minutos }} min</small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">
+                                        ${{ servicio.precio|floatformat:0 }}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No hay servicios asignados</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="mb-3">
+                            <i class="fas fa-user me-2"></i>
+                            Información del Cliente
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Teléfono:</dt>
+                                    <dd class="col-sm-8">{{ cita.cliente.telefono|default:'-' }}</dd>
+
+                                    <dt class="col-sm-4">Email:</dt>
+                                    <dd class="col-sm-8">{{ cita.cliente.email|default:'-' }}</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Dirección:</dt>
+                                    <dd class="col-sm-8">{{ cita.cliente.direccion|default:'-' }}</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="mb-3">
+                            <i class="fas fa-paw me-2"></i>
+                            Información de la Mascota
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Especie:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.get_especie_display }}</dd>
+
+                                    <dt class="col-sm-4">Raza:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.raza }}</dd>
+
+                                    <dt class="col-sm-4">Sexo:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.get_sexo_display }}</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">Edad:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.fecha_nacimiento|timesince }}</dd>
+
+                                    <dt class="col-sm-4">Peso:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.peso }} kg</dd>
+
+                                    <dt class="col-sm-4">Color:</dt>
+                                    <dd class="col-sm-8">{{ cita.mascota.color }}</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <a href="{% url 'spa_peludo:editar' cita.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>
+                    Editar Cita
+                </a>
+                <a href="{% url 'spa_peludo:eliminar' cita.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>
+                    Eliminar Cita
+                </a>
+                {% if cita.estado != 'completada' %}
+                <button class="btn btn-success" onclick="completarCita({{ cita.pk }})">
+                    <i class="fas fa-check me-2"></i>
+                    Completar Cita
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function completarCita(citaId) {
+    if (confirm('¿Está seguro de marcar esta cita como completada?')) {
+        // Aquí podrías hacer una llamada AJAX o redirigir a una vista específica
+        window.location.href = `/spa-peludo/${citaId}/editar/`;
+    }
+}
+</script>
+{% endblock %}

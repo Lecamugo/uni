@@ -1,0 +1,1066 @@
+{% extends 'base.html' %}
+
+{% block title %}Mascotas - Salud Peluda{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="page-header mb-4">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">
+                    <i class="fas fa-heart text-danger"></i>
+                    Mascotas
+                </h1>
+                <p class="page-subtitle text-muted mb-0">
+                    Gestión completa del registro y cuidado de nuestros amigos peludos
+                </p>
+            </div>
+            <div class="header-stats d-none d-lg-flex">
+                <div class="stat-card me-3">
+                    <div class="stat-number">{{ mascotas|length }}</div>
+                    <div class="stat-label">Total Mascotas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+    <div class="container-fluid mb-4">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show custom-alert" role="alert">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Action Bar -->
+<div class="container-fluid mb-4">
+    <div class="action-bar">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="action-buttons">
+                <a href="{% url 'mascotas:crear' %}" class="btn btn-primary btn-action">
+                    <i class="fas fa-plus me-2"></i>Nueva Mascota
+                </a>
+                <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filtrosModal">
+                    <i class="fas fa-filter me-2"></i>Filtros
+                </button>
+                <button class="btn btn-outline-info" onclick="exportarDatos()">
+                    <i class="fas fa-download me-2"></i>Exportar
+                </button>
+            </div>
+            <div class="view-controls">
+                <div class="btn-group btn-group-sm" role="group">
+                    <input type="radio" class="btn-check" name="view" id="view-table" checked>
+                    <label class="btn btn-outline-secondary" for="view-table">
+                        <i class="fas fa-table"></i>
+                    </label>
+                    <input type="radio" class="btn-check" name="view" id="view-grid">
+                    <label class="btn btn-outline-secondary" for="view-grid">
+                        <i class="fas fa-th"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="container-fluid mb-4">
+    <div class="search-section">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="form-control" placeholder="Buscar por nombre de mascota, cliente o raza..." id="searchInput">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="quick-filters d-flex gap-2 mt-3 mt-lg-0">
+                    <button class="btn btn-sm btn-outline-primary filter-btn active" data-filter="all">
+                        <i class="fas fa-paw me-1"></i>Todas
+                    </button>
+                    <button class="btn btn-sm btn-outline-success filter-btn" data-filter="perro">
+                        <i class="fas fa-dog me-1"></i>Perros
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="gato">
+                        <i class="fas fa-cat me-1"></i>Gatos
+                    </button>
+                    <button class="btn btn-sm btn-outline-info filter-btn" data-filter="otros">
+                        <i class="fas fa-dove me-1"></i>Otros
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Section -->
+<div class="container-fluid">
+    <div class="content-section">
+        {% if mascotas %}
+            <!-- Table View -->
+            <div id="table-view" class="view-content">
+                <div class="card-custom">
+                    <div class="table-responsive">
+                        <table class="table table-hover mascotas-table">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="sortable" data-sort="nombre">
+                                        Mascota <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="cliente">
+                                        Cliente <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="especie">
+                                        Especie <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>Raza & Info</th>
+                                    <th class="sortable" data-sort="edad">
+                                        Edad <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="peso">
+                                        Peso <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="registro">
+                                        Registro <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mascota in mascotas %}
+                                <tr class="mascota-row" 
+                                    data-nombre="{{ mascota.nombre|lower }}" 
+                                    data-cliente="{{ mascota.cliente.nombre_completo|lower }}" 
+                                    data-especie="{{ mascota.especie|lower }}"
+                                    data-raza="{{ mascota.raza|lower }}">
+                                    <td>
+                                        <div class="pet-profile">
+                                            <div class="pet-avatar">
+                                                {% if mascota.especie == 'perro' %}
+                                                    <i class="fas fa-dog"></i>
+                                                {% elif mascota.especie == 'gato' %}
+                                                    <i class="fas fa-cat"></i>
+                                                {% else %}
+                                                    <i class="fas fa-paw"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="pet-info">
+                                                <div class="pet-name">{{ mascota.nombre }}</div>
+                                                <small class="text-muted">ID: #{{ mascota.pk|stringformat:"04d" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="client-info">
+                                            <div class="client-name">{{ mascota.cliente.nombre_completo }}</div>
+                                            <small class="text-muted">
+                                                <i class="fas fa-phone me-1"></i>
+                                                {{ mascota.cliente.telefono|default:"Sin teléfono" }}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="species-badge badge bg-{% if mascota.especie == 'perro' %}primary{% elif mascota.especie == 'gato' %}warning{% else %}info{% endif %}">
+                                            {% if mascota.especie == 'perro' %}
+                                                <i class="fas fa-dog me-1"></i>
+                                            {% elif mascota.especie == 'gato' %}
+                                                <i class="fas fa-cat me-1"></i>
+                                            {% else %}
+                                                <i class="fas fa-dove me-1"></i>
+                                            {% endif %}
+                                            {{ mascota.get_especie_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="breed-info">
+                                            <div class="breed-name">{{ mascota.raza|default:"Sin especificar" }}</div>
+                                            {% if mascota.color %}
+                                                <small class="text-muted">
+                                                    <i class="fas fa-palette me-1"></i>{{ mascota.color }}
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="age-info">
+                                            <span class="age-number">{{ mascota.edad_anos }}</span>
+                                            <small class="text-muted d-block">
+                                                {% if mascota.edad_anos == 1 %}año{% else %}años{% endif %}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="weight-info">
+                                            <span class="weight-number">{{ mascota.peso }}</span>
+                                            <small class="text-muted">kg</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="date-info">
+                                            <div class="date-primary">{{ mascota.fecha_registro|date:"d/m/Y" }}</div>
+                                            <small class="text-muted">{{ mascota.fecha_registro|timesince }} atrás</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="action-buttons">
+                                            <a href="{% url 'mascotas:detalle' mascota.pk %}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="Ver perfil completo">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'mascotas:editar' mascota.pk %}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar información">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                        type="button" 
+                                                        data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-stethoscope me-2"></i>Historial Médico</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-calendar me-2"></i>Citas</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-pdf me-2"></i>Generar Reporte</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <a class="dropdown-item text-danger" 
+                                                           href="{% url 'mascotas:eliminar' mascota.pk %}"
+                                                           onclick="return confirm('¿Estás seguro de eliminar a {{ mascota.nombre }}?')">
+                                                            <i class="fas fa-trash me-2"></i>Eliminar
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div id="grid-view" class="view-content d-none">
+                <div class="row">
+                    {% for mascota in mascotas %}
+                    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                        <div class="pet-card card h-100" data-especie="{{ mascota.especie|lower }}">
+                            <div class="card-header pet-card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="pet-avatar-large">
+                                        {% if mascota.especie == 'perro' %}
+                                            <i class="fas fa-dog"></i>
+                                        {% elif mascota.especie == 'gato' %}
+                                            <i class="fas fa-cat"></i>
+                                        {% else %}
+                                            <i class="fas fa-paw"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="species-badge badge bg-{% if mascota.especie == 'perro' %}primary{% elif mascota.especie == 'gato' %}warning{% else %}info{% endif %}">
+                                        {{ mascota.get_especie_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title pet-name-large">{{ mascota.nombre }}</h5>
+                                <div class="pet-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-user text-muted me-2"></i>
+                                        <span>{{ mascota.cliente.nombre_completo }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-dna text-muted me-2"></i>
+                                        <span>{{ mascota.raza|default:"Sin especificar" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-birthday-cake text-muted me-2"></i>
+                                        <span>{{ mascota.edad_anos }} años</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-weight text-muted me-2"></i>
+                                        <span>{{ mascota.peso }} kg</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ mascota.fecha_registro|date:"d/m/Y" }}
+                                    </small>
+                                    <div class="card-actions">
+                                        <a href="{% url 'mascotas:detalle' mascota.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'mascotas:editar' mascota.pk %}" 
+                                           class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <div class="pagination-section mt-4">
+                <nav aria-label="Navegación de páginas">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="fas fa-chevron-left me-1"></i>Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                    Siguiente<i class="fas fa-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="empty-title">¡Comienza a cuidar mascotas!</h3>
+                <p class="empty-description">
+                    No hay mascotas registradas aún. Registra la primera mascota y comienza a 
+                    brindar el mejor cuidado veterinario.
+                </p>
+                <div class="empty-actions">
+                    <a href="{% url 'mascotas:crear' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Registrar Primera Mascota
+                    </a>
+                    <button class="btn btn-outline-secondary btn-lg ms-2" data-bs-toggle="modal" data-bs-target="#importModal">
+                        <i class="fas fa-upload me-2"></i>Importar Datos
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Filtros -->
+<div class="modal fade" id="filtrosModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter me-2"></i>Filtros Avanzados
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="filtrosForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Especie</label>
+                            <select class="form-select" name="especie">
+                                <option value="">Todas las especies</option>
+                                <option value="perro">Perros</option>
+                                <option value="gato">Gatos</option>
+                                <option value="ave">Aves</option>
+                                <option value="roedor">Roedores</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Raza</label>
+                            <input type="text" class="form-control" name="raza" placeholder="Buscar por raza">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Edad (años)</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="edad_min" placeholder="Mínimo" min="0">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="edad_max" placeholder="Máximo" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Peso (kg)</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="peso_min" placeholder="Mínimo" step="0.1">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="peso_max" placeholder="Máximo" step="0.1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de registro desde</label>
+                            <input type="date" class="form-control" name="fecha_desde">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de registro hasta</label>
+                            <input type="date" class="form-control" name="fecha_hasta">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-warning" onclick="limpiarFiltros()">Limpiar</button>
+                <button type="button" class="btn btn-primary" onclick="aplicarFiltros()">Aplicar Filtros</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Importación -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-upload me-2"></i>Importar Mascotas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-file-csv fa-3x text-primary mb-3"></i>
+                    <p>Importa múltiples mascotas desde un archivo CSV</p>
+                    <input type="file" class="form-control" accept=".csv">
+                    <small class="text-muted mt-2 d-block">
+                        <a href="#" class="text-decoration-none">Descargar plantilla CSV</a>
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary">Importar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos personalizados para mascotas */
+.page-header {
+    background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    padding: 2rem;
+    border-radius: 12px;
+}
+
+.page-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+.header-stats .stat-card {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #dc3545;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.custom-alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.action-bar {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.btn-action {
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    z-index: 2;
+}
+
+.search-box input {
+    padding-left: 45px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220,53,69,0.25);
+}
+
+.quick-filters .filter-btn {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.quick-filters .filter-btn.active {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.mascotas-table {
+    font-size: 0.9rem;
+}
+
+.table-header th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.sortable {
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.sortable:hover {
+    color: #dc3545;
+}
+
+.pet-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pet-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.pet-name {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.client-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.species-badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.breed-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.age-number, .weight-number {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+.date-primary {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.pet-card {
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pet-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.pet-card-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.pet-avatar-large {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.pet-name-large {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.pet-details .detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: #dc3545;
+    margin-bottom: 2rem;
+}
+
+.empty-title {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.empty-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+</style>
+
+<script>
+// JavaScript para funcionalidad interactiva
+document.addEventListener('DOMContentLoaded', function() {
+    // Variables globales
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const mascotaRows = document.querySelectorAll('.mascota-row');
+    const petCards = document.querySelectorAll('.pet-card');
+    const viewTable = document.getElementById('view-table');
+    const viewGrid = document.getElementById('view-grid');
+    const tableView = document.getElementById('table-view');
+    const gridView = document.getElementById('grid-view');
+    const sortableHeaders = document.querySelectorAll('.sortable');
+    
+    let currentFilter = 'all';
+    let currentSort = { column: null, direction: 'asc' };
+
+    // Funcionalidad de búsqueda
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            filterContent(searchTerm, currentFilter);
+        });
+    }
+
+    // Filtros rápidos
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remover clase active de todos los botones
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            // Agregar clase active al botón clickeado
+            this.classList.add('active');
+            
+            currentFilter = this.dataset.filter;
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            filterContent(searchTerm, currentFilter);
+        });
+    });
+
+    // Cambio de vista (tabla/grid)
+    if (viewTable && viewGrid) {
+        viewTable.addEventListener('change', function() {
+            if (this.checked) {
+                showTableView();
+            }
+        });
+
+        viewGrid.addEventListener('change', function() {
+            if (this.checked) {
+                showGridView();
+            }
+        });
+    }
+
+    // Funcionalidad de ordenamiento
+    sortableHeaders.forEach(header => {
+        header.addEventListener('click', function() {
+            const column = this.dataset.sort;
+            sortTable(column);
+        });
+    });
+
+    // Funciones principales
+    function filterContent(searchTerm, filter) {
+        // Filtrar filas de tabla
+        mascotaRows.forEach(row => {
+            const nombre = row.dataset.nombre || '';
+            const cliente = row.dataset.cliente || '';
+            const especie = row.dataset.especie || '';
+            const raza = row.dataset.raza || '';
+            
+            const matchesSearch = !searchTerm || 
+                nombre.includes(searchTerm) || 
+                cliente.includes(searchTerm) || 
+                raza.includes(searchTerm);
+            
+            const matchesFilter = filter === 'all' || 
+                especie === filter || 
+                (filter === 'otros' && !['perro', 'gato'].includes(especie));
+            
+            if (matchesSearch && matchesFilter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Filtrar tarjetas de grid
+        petCards.forEach(card => {
+            const especie = card.dataset.especie || '';
+            const cardText = card.textContent.toLowerCase();
+            
+            const matchesSearch = !searchTerm || cardText.includes(searchTerm);
+            const matchesFilter = filter === 'all' || 
+                especie === filter || 
+                (filter === 'otros' && !['perro', 'gato'].includes(especie));
+            
+            const cardContainer = card.closest('.col-md-6, .col-lg-4, .col-xl-3');
+            if (cardContainer) {
+                if (matchesSearch && matchesFilter) {
+                    cardContainer.style.display = '';
+                } else {
+                    cardContainer.style.display = 'none';
+                }
+            }
+        });
+
+        updateResultsCount();
+    }
+
+    function showTableView() {
+        if (tableView && gridView) {
+            tableView.classList.remove('d-none');
+            gridView.classList.add('d-none');
+        }
+    }
+
+    function showGridView() {
+        if (tableView && gridView) {
+            tableView.classList.add('d-none');
+            gridView.classList.remove('d-none');
+        }
+    }
+
+    function sortTable(column) {
+        const tbody = document.querySelector('.mascotas-table tbody');
+        if (!tbody) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        
+        // Determinar dirección de ordenamiento
+        if (currentSort.column === column) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.column = column;
+            currentSort.direction = 'asc';
+        }
+
+        // Actualizar iconos de ordenamiento
+        updateSortIcons(column, currentSort.direction);
+
+        // Ordenar filas
+        rows.sort((a, b) => {
+            let valueA, valueB;
+
+            switch (column) {
+                case 'nombre':
+                    valueA = a.dataset.nombre || '';
+                    valueB = b.dataset.nombre || '';
+                    break;
+                case 'cliente':
+                    valueA = a.dataset.cliente || '';
+                    valueB = b.dataset.cliente || '';
+                    break;
+                case 'especie':
+                    valueA = a.dataset.especie || '';
+                    valueB = b.dataset.especie || '';
+                    break;
+                case 'edad':
+                    valueA = parseInt(a.querySelector('.age-number')?.textContent || '0');
+                    valueB = parseInt(b.querySelector('.age-number')?.textContent || '0');
+                    break;
+                case 'peso':
+                    valueA = parseFloat(a.querySelector('.weight-number')?.textContent || '0');
+                    valueB = parseFloat(b.querySelector('.weight-number')?.textContent || '0');
+                    break;
+                case 'registro':
+                    valueA = a.querySelector('.date-primary')?.textContent || '';
+                    valueB = b.querySelector('.date-primary')?.textContent || '';
+                    break;
+                default:
+                    return 0;
+            }
+
+            if (typeof valueA === 'string') {
+                valueA = valueA.toLowerCase();
+                valueB = valueB.toLowerCase();
+            }
+
+            if (valueA < valueB) return currentSort.direction === 'asc' ? -1 : 1;
+            if (valueA > valueB) return currentSort.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+        // Reordenar DOM
+        rows.forEach(row => tbody.appendChild(row));
+    }
+
+    function updateSortIcons(activeColumn, direction) {
+        sortableHeaders.forEach(header => {
+            const icon = header.querySelector('i');
+            if (!icon) return;
+
+            if (header.dataset.sort === activeColumn) {
+                icon.className = direction === 'asc' ? 'fas fa-sort-up ms-1' : 'fas fa-sort-down ms-1';
+            } else {
+                icon.className = 'fas fa-sort ms-1';
+            }
+        });
+    }
+
+    function updateResultsCount() {
+        const visibleRows = document.querySelectorAll('.mascota-row:not([style*="display: none"])').length;
+        const totalRows = mascotaRows.length;
+        
+        // Puedes agregar un elemento para mostrar el conteo si es necesario
+        console.log(`Mostrando ${visibleRows} de ${totalRows} mascotas`);
+    }
+
+    // Funciones para modales y filtros avanzados
+    function aplicarFiltros() {
+        const form = document.getElementById('filtrosForm');
+        if (!form) return;
+
+        const formData = new FormData(form);
+        const filters = Object.fromEntries(formData.entries());
+        
+        mascotaRows.forEach(row => {
+            let shouldShow = true;
+            
+            // Aplicar filtros específicos aquí
+            if (filters.especie && row.dataset.especie !== filters.especie) {
+                shouldShow = false;
+            }
+            
+            if (filters.raza && !row.dataset.raza.toLowerCase().includes(filters.raza.toLowerCase())) {
+                shouldShow = false;
+            }
+            
+            // Agregar más lógica de filtros según sea necesario
+            
+            row.style.display = shouldShow ? '' : 'none';
+        });
+
+        // Cerrar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('filtrosModal'));
+        if (modal) modal.hide();
+        
+        updateResultsCount();
+    }
+
+    function limpiarFiltros() {
+        const form = document.getElementById('filtrosForm');
+        if (form) {
+            form.reset();
+        }
+        
+        // Mostrar todas las filas
+        mascotaRows.forEach(row => {
+            row.style.display = '';
+        });
+        
+        petCards.forEach(card => {
+            const cardContainer = card.closest('.col-md-6, .col-lg-4, .col-xl-3');
+            if (cardContainer) {
+                cardContainer.style.display = '';
+            }
+        });
+        
+        // Resetear filtro activo
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        const allButton = document.querySelector('[data-filter="all"]');
+        if (allButton) allButton.classList.add('active');
+        
+        currentFilter = 'all';
+        updateResultsCount();
+    }
+
+    function exportarDatos() {
+        // Recopilar datos visibles
+        const visibleRows = document.querySelectorAll('.mascota-row:not([style*="display: none"])');
+        const data = [];
+        
+        visibleRows.forEach(row => {
+            const rowData = {
+                nombre: row.dataset.nombre,
+                cliente: row.dataset.cliente,
+                especie: row.dataset.especie,
+                raza: row.dataset.raza,
+                edad: row.querySelector('.age-number')?.textContent || '',
+                peso: row.querySelector('.weight-number')?.textContent || '',
+                fecha_registro: row.querySelector('.date-primary')?.textContent || ''
+            };
+            data.push(rowData);
+        });
+        
+        // Crear CSV
+        const csvContent = [
+            ['Nombre', 'Cliente', 'Especie', 'Raza', 'Edad', 'Peso', 'Fecha Registro'],
+            ...data.map(row => [
+                row.nombre, row.cliente, row.especie, row.raza, 
+                row.edad, row.peso, row.fecha_registro
+            ])
+        ].map(row => row.map(field => `"${field}"`).join(',')).join('\n');
+        
+        // Descargar archivo
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `mascotas_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Exponer funciones globalmente para uso en onclick
+    window.aplicarFiltros = aplicarFiltros;
+    window.limpiarFiltros = limpiarFiltros;
+    window.exportarDatos = exportarDatos;
+
+    // Animaciones adicionales
+    function addHoverEffects() {
+        // Efecto hover para filas de tabla
+        mascotaRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.01)';
+                this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                this.style.transition = 'all 0.3s ease';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+                this.style.boxShadow = 'none';
+            });
+        });
+    }
+
+    // Inicializar efectos
+    addHoverEffects();
+    
+    // Inicializar tooltips si hay
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    console.log('Sistema de mascotas inicializado correctamente');
+});
+</script>
+
+{% endblock %}

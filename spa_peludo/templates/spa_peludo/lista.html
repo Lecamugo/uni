@@ -1,0 +1,646 @@
+{% extends 'base.html' %}
+
+{% block title %}Citas Spa - Salud Peluda{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="page-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-spa text-primary"></i> 
+                Citas Spa
+            </h1>
+            <p class="page-subtitle text-muted mb-0">
+                Gestión completa de servicios de relajación y bienestar para mascotas
+            </p>
+        </div>
+        <div class="header-stats d-none d-md-flex">
+            <div class="stat-card me-3">
+                <div class="stat-number">{{ citas|length }}</div>
+                <div class="stat-label">Total Citas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Bar -->
+<div class="action-bar mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="action-buttons">
+            <a href="{% url 'spa_peludo:crear' %}" class="btn btn-primary btn-action">
+                <i class="fas fa-plus me-2"></i>Nueva Cita Spa
+            </a>
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filtrosModal">
+                <i class="fas fa-filter me-2"></i>Filtros
+            </button>
+        </div>
+        <div class="view-controls">
+            <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="view" id="view-table" checked>
+                <label class="btn btn-outline-secondary" for="view-table">
+                    <i class="fas fa-table"></i>
+                </label>
+                <input type="radio" class="btn-check" name="view" id="view-card">
+                <label class="btn btn-outline-secondary" for="view-card">
+                    <i class="fas fa-th-large"></i>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="search-section mb-4">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="form-control" placeholder="Buscar por cliente, mascota o servicio..." id="searchInput">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="quick-filters d-flex gap-2">
+                <button class="btn btn-sm btn-outline-success filter-btn active" data-filter="all">
+                    Todas
+                </button>
+                <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="pendiente">
+                    Pendientes
+                </button>
+                <button class="btn btn-sm btn-outline-info filter-btn" data-filter="en_proceso">
+                    En Proceso
+                </button>
+                <button class="btn btn-sm btn-outline-success filter-btn" data-filter="completada">
+                    Completadas
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Section -->
+<div class="content-section">
+    {% if citas %}
+        <!-- Table View -->
+        <div id="table-view" class="view-content">
+            <div class="card-custom">
+                <div class="table-responsive">
+                    <table class="table table-hover spa-table">
+                        <thead class="table-header">
+                            <tr>
+                                <th class="sortable" data-sort="cliente">
+                                    Cliente <i class="fas fa-sort ms-1"></i>
+                                </th>
+                                <th class="sortable" data-sort="mascota">
+                                    Mascota <i class="fas fa-sort ms-1"></i>
+                                </th>
+                                <th class="sortable" data-sort="fecha">
+                                    Fecha & Hora <i class="fas fa-sort ms-1"></i>
+                                </th>
+                                <th>Servicios</th>
+                                <th class="sortable" data-sort="estado">
+                                    Estado <i class="fas fa-sort ms-1"></i>
+                                </th>
+                                <th class="sortable" data-sort="total">
+                                    Total <i class="fas fa-sort ms-1"></i>
+                                </th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cita in citas %}
+                            <tr class="cita-row" data-estado="{{ cita.estado }}" data-cliente="{{ cita.cliente.nombre|lower }} {{ cita.cliente.apellido|lower }}" data-mascota="{{ cita.mascota.nombre|lower }}">
+                                <td>
+                                    <div class="client-info">
+                                        <div class="client-avatar">
+                                            {{ cita.cliente.nombre.0 }}{{ cita.cliente.apellido.0 }}
+                                        </div>
+                                        <div>
+                                            <div class="client-name">{{ cita.cliente.nombre }} {{ cita.cliente.apellido }}</div>
+                                            <small class="text-muted">{{ cita.cliente.telefono|default:"Sin teléfono" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="pet-info">
+                                        <i class="fas fa-paw text-primary me-2"></i>
+                                        <div>
+                                            <div class="pet-name">{{ cita.mascota.nombre }}</div>
+                                            <small class="text-muted">{{ cita.mascota.especie|capfirst }} - {{ cita.mascota.raza|default:"Sin raza" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-info">
+                                        <div class="date-primary">{{ cita.fecha|date:"d/m/Y" }}</div>
+                                        <div class="time-secondary">{{ cita.fecha|date:"H:i" }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="services-list">
+                                        {% for servicio in cita.servicios.all %}
+                                            <span class="service-badge badge bg-spa me-1 mb-1">
+                                                <i class="fas fa-spa me-1"></i>{{ servicio.nombre }}
+                                            </span>
+                                        {% empty %}
+                                            <small class="text-muted">Sin servicios</small>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge badge bg-{% if cita.estado == 'completada' %}success{% elif cita.estado == 'cancelada' %}danger{% elif cita.estado == 'en_proceso' %}info{% else %}warning{% endif %}">
+                                        <i class="fas fa-{% if cita.estado == 'completada' %}check-circle{% elif cita.estado == 'cancelada' %}times-circle{% elif cita.estado == 'en_proceso' %}clock{% else %}hourglass-half{% endif %} me-1"></i>
+                                        {{ cita.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="price-info">
+                                        <span class="price-amount">${{ cita.total|floatformat:0 }}</span>
+                                        {% if cita.descuento %}
+                                            <small class="text-success d-block">
+                                                <i class="fas fa-tag me-1"></i>Descuento aplicado
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="action-buttons">
+                                        <a href="{% url 'spa_peludo:detalle' cita.pk %}" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="Ver detalles">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if cita.estado != 'completada' and cita.estado != 'cancelada' %}
+                                            <a href="{% url 'spa_peludo:editar' cita.pk %}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar cita">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        {% endif %}
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                    type="button" 
+                                                    data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#"><i class="fas fa-print me-2"></i>Imprimir</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="fas fa-share me-2"></i>Compartir</a></li>
+                                                {% if cita.estado != 'cancelada' %}
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-times me-2"></i>Cancelar</a></li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card View -->
+        <div id="card-view" class="view-content d-none">
+            <div class="row">
+                {% for cita in citas %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="spa-card card h-100" data-estado="{{ cita.estado }}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">{{ cita.cliente.nombre }} {{ cita.cliente.apellido }}</h6>
+                                <small class="text-muted">{{ cita.mascota.nombre }}</small>
+                            </div>
+                            <span class="status-badge badge bg-{% if cita.estado == 'completada' %}success{% elif cita.estado == 'cancelada' %}danger{% elif cita.estado == 'en_proceso' %}info{% else %}warning{% endif %}">
+                                {{ cita.get_estado_display }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                <span>{{ cita.fecha|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="services-list mb-3">
+                                {% for servicio in cita.servicios.all %}
+                                    <span class="service-badge badge bg-spa me-1 mb-1">{{ servicio.nombre }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="price-display">
+                                <span class="price-amount">${{ cita.total|floatformat:0 }}</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'spa_peludo:detalle' cita.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>Ver
+                                </a>
+                                {% if cita.estado != 'completada' and cita.estado != 'cancelada' %}
+                                    <a href="{% url 'spa_peludo:editar' cita.pk %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-edit me-1"></i>Editar
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="pagination-section mt-4">
+            <nav aria-label="Navegación de páginas">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-spa"></i>
+            </div>
+            <h3 class="empty-title">¡Comienza tu primer día de spa!</h3>
+            <p class="empty-description">
+                No hay citas spa registradas aún. Crea la primera cita y comienza a brindar 
+                servicios de relajación y bienestar para las mascotas.
+            </p>
+            <a href="{% url 'spa_peludo:crear' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Crear Primera Cita Spa
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal de Filtros -->
+<div class="modal fade" id="filtrosModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Filtros Avanzados</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha desde</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha hasta</label>
+                            <input type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Servicio</label>
+                        <select class="form-control">
+                            <option>Todos los servicios</option>
+                            <option>Baño relajante</option>
+                            <option>Masaje terapéutico</option>
+                            <option>Aromaterapia</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Rango de precio</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" class="form-control" placeholder="Mínimo">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control" placeholder="Máximo">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary">Aplicar Filtros</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos personalizados para mejorar la apariencia */
+.page-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+.header-stats .stat-card {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.action-bar {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.btn-action {
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    z-index: 2;
+}
+
+.search-box input {
+    padding-left: 45px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+
+.quick-filters .filter-btn {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.quick-filters .filter-btn.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.spa-table {
+    font-size: 0.9rem;
+}
+
+.table-header th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.sortable {
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.sortable:hover {
+    color: #007bff;
+}
+
+.client-info, .pet-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.client-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.875rem;
+}
+
+.client-name, .pet-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.date-info {
+    text-align: center;
+}
+
+.date-primary {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.time-secondary {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.service-badge {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.bg-spa {
+    background-color: #17a2b8 !important;
+}
+
+.status-badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.price-amount {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #28a745;
+}
+
+.spa-card {
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.spa-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: #007bff;
+    margin-bottom: 2rem;
+}
+
+.empty-title {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.empty-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+</style>
+
+<script>
+// JavaScript para funcionalidad interactiva
+document.addEventListener('DOMContentLoaded', function() {
+    // Alternar entre vista de tabla y tarjetas
+    const viewButtons = document.querySelectorAll('input[name="view"]');
+    const tableView = document.getElementById('table-view');
+    const cardView = document.getElementById('card-view');
+    
+    viewButtons.forEach(button => {
+        button.addEventListener('change', function() {
+            if (this.id === 'view-table') {
+                tableView.classList.remove('d-none');
+                cardView.classList.add('d-none');
+            } else {
+                tableView.classList.add('d-none');
+                cardView.classList.remove('d-none');
+            }
+        });
+    });
+    
+    // Búsqueda en tiempo real
+    const searchInput = document.getElementById('searchInput');
+    const rows = document.querySelectorAll('.cita-row');
+    const cards = document.querySelectorAll('.spa-card');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        rows.forEach(row => {
+            const cliente = row.dataset.cliente;
+            const mascota = row.dataset.mascota;
+            const isVisible = cliente.includes(searchTerm) || mascota.includes(searchTerm);
+            row.style.display = isVisible ? '' : 'none';
+        });
+        
+        cards.forEach(card => {
+            const cliente = card.querySelector('.card-header h6').textContent.toLowerCase();
+            const mascota = card.querySelector('.card-header small').textContent.toLowerCase();
+            const isVisible = cliente.includes(searchTerm) || mascota.includes(searchTerm);
+            card.style.display = isVisible ? '' : 'none';
+        });
+    });
+    
+    // Filtros rápidos
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            
+            rows.forEach(row => {
+                if (filter === 'all' || row.dataset.estado === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            cards.forEach(card => {
+                if (filter === 'all' || card.dataset.estado === filter) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Ordenamiento de tabla
+    const sortableHeaders = document.querySelectorAll('.sortable');
+    
+    sortableHeaders.forEach(header => {
+        header.addEventListener('click', function() {
+            // Implementar lógica de ordenamiento aquí
+            console.log('Ordenar por:', this.dataset.sort);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Cita Médica - Salud Peluda{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Section -->
+            <header class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title d-flex align-items-center">
+                    <i class="fas fa-stethoscope me-2 text-primary" aria-hidden="true"></i>
+                    Detalle de Cita Médica
+                </h1>
+                <nav aria-label="Navegación de cita">
+                    <a href="{% url 'citas_medicas:lista' %}" 
+                       class="btn btn-outline-secondary d-flex align-items-center"
+                       aria-label="Volver a la lista de citas">
+                        <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>
+                        Volver
+                    </a>
+                </nav>
+            </header>
+
+            <!-- Status Badge -->
+            <div class="mb-3">
+                <span class="badge fs-6 px-3 py-2 bg-{% if cita.estado == 'completada' %}success{% elif cita.estado == 'cancelada' %}danger{% elif cita.estado == 'en_proceso' %}primary{% elif cita.estado == 'confirmada' %}info{% else %}warning text-dark{% endif %}"
+                      role="status" aria-label="Estado de la cita">
+                    <i class="fas fa-{% if cita.estado == 'completada' %}check-circle{% elif cita.estado == 'cancelada' %}times-circle{% elif cita.estado == 'en_proceso' %}clock{% elif cita.estado == 'confirmada' %}calendar-check{% else %}exclamation-triangle{% endif %} me-2" aria-hidden="true"></i>
+                    {{ cita.get_estado_display }}
+                </span>
+            </div>
+
+            <!-- Main Content Card -->
+            <main class="card-custom p-4 mb-4">
+                <div class="row g-4">
+                    <!-- Información del Cliente y Mascota -->
+                    <div class="col-md-6">
+                        <section class="info-section">
+                            <h2 class="h5 text-primary mb-3 d-flex align-items-center">
+                                <i class="fas fa-user-circle me-2" aria-hidden="true"></i>
+                                Información del Cliente
+                            </h2>
+                            <dl class="mb-0">
+                                <div class="d-flex align-items-start mb-3">
+                                    <dt class="col-form-label text-muted me-3" style="min-width: 80px;">Cliente:</dt>
+                                    <dd class="mb-0">
+                                        <strong>{{ cita.cliente.nombre }} {{ cita.cliente.apellido }}</strong>
+                                        {% if cita.cliente.telefono %}
+                                            <br><small class="text-muted">
+                                                <i class="fas fa-phone me-1" aria-hidden="true"></i>
+                                                {{ cita.cliente.telefono }}
+                                            </small>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                                
+                                <div class="d-flex align-items-start mb-3">
+                                    <dt class="col-form-label text-muted me-3" style="min-width: 80px;">Mascota:</dt>
+                                    <dd class="mb-0">
+                                        <strong>{{ cita.mascota.nombre }}</strong>
+                                        <br><small class="text-muted">
+                                            <i class="fas fa-paw me-1" aria-hidden="true"></i>
+                                            {{ cita.mascota.get_especie_display }}
+                                            {% if cita.mascota.raza %} - {{ cita.mascota.raza }}{% endif %}
+                                        </small>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </div>
+
+                    <!-- Información de la Cita -->
+                    <div class="col-md-6">
+                        <section class="info-section">
+                            <h2 class="h5 text-primary mb-3 d-flex align-items-center">
+                                <i class="fas fa-calendar-medical me-2" aria-hidden="true"></i>
+                                Detalles de la Cita
+                            </h2>
+                            <dl class="mb-0">
+                                <div class="d-flex align-items-start mb-3">
+                                    <dt class="col-form-label text-muted me-3" style="min-width: 80px;">Fecha:</dt>
+                                    <dd class="mb-0">
+                                        <strong>{{ cita.fecha|date:"l, d \d\e F \d\e Y" }}</strong>
+                                        <br><small class="text-muted">
+                                            <i class="fas fa-clock me-1" aria-hidden="true"></i>
+                                            {{ cita.fecha|date:"H:i" }} hrs
+                                        </small>
+                                    </dd>
+                                </div>
+                                
+                                <div class="d-flex align-items-start mb-3">
+                                    <dt class="col-form-label text-muted me-3" style="min-width: 80px;">Tipo:</dt>
+                                    <dd class="mb-0">
+                                        <span class="badge bg-light text-dark">
+                                            {{ cita.get_tipo_display }}
+                                        </span>
+                                    </dd>
+                                </div>
+                                
+                                <div class="d-flex align-items-start mb-3">
+                                    <dt class="col-form-label text-muted me-3" style="min-width: 80px;">Costo:</dt>
+                                    <dd class="mb-0">
+                                        {% if cita.costo %}
+                                            <strong class="text-success">${{ cita.costo|floatformat:0 }}</strong>
+                                        {% else %}
+                                            <span class="text-muted">No especificado</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Motivo y Observaciones -->
+                <section class="info-section">
+                    <h2 class="h5 text-primary mb-3 d-flex align-items-center">
+                        <i class="fas fa-clipboard-list me-2" aria-hidden="true"></i>
+                        Detalles Clínicos
+                    </h2>
+                    
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="bg-light p-3 rounded">
+                                <h3 class="h6 text-muted mb-2">Motivo de la Consulta</h3>
+                                <p class="mb-0 text-dark">{{ cita.motivo }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if cita.observaciones %}
+                        <div class="col-12">
+                            <div class="bg-light p-3 rounded">
+                                <h3 class="h6 text-muted mb-2">Observaciones Adicionales</h3>
+                                <p class="mb-0 text-dark">{{ cita.observaciones }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <!-- Timeline de Estado (si aplica) -->
+                {% if cita.estado == 'completada' or cita.estado == 'cancelada' %}
+                <hr class="my-4">
+                <section class="info-section">
+                    <h2 class="h6 text-muted mb-3">Información del Estado</h2>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-{% if cita.estado == 'completada' %}check-circle text-success{% else %}times-circle text-danger{% endif %} me-2" aria-hidden="true"></i>
+                        <span>
+                            Cita {{ cita.get_estado_display|lower }}
+                            {% if cita.fecha_actualizacion %}
+                                el {{ cita.fecha_actualizacion|date:"d/m/Y \a \l\a\s H:i" }}
+                            {% endif %}
+                        </span>
+                    </div>
+                </section>
+                {% endif %}
+            </main>
+
+            <!-- Action Buttons -->
+            <nav class="d-flex flex-wrap gap-2" aria-label="Acciones de la cita">
+                {% if cita.estado != 'completada' and cita.estado != 'cancelada' %}
+                    <a href="{% url 'citas_medicas:editar' cita.pk %}" 
+                       class="btn btn-warning d-flex align-items-center"
+                       aria-label="Editar cita médica">
+                        <i class="fas fa-edit me-2" aria-hidden="true"></i> 
+                        Editar
+                    </a>
+                {% endif %}
+                
+                {% if cita.estado == 'confirmada' or cita.estado == 'en_proceso' %}
+                    <a href="{% url 'citas_medicas:completar' cita.pk %}" 
+                       class="btn btn-success d-flex align-items-center"
+                       aria-label="Marcar cita como completada">
+                        <i class="fas fa-check-circle me-2" aria-hidden="true"></i> 
+                        Completar
+                    </a>
+                {% endif %}
+                
+                {% if cita.estado == 'pendiente' %}
+                    <a href="{% url 'citas_medicas:confirmar' cita.pk %}" 
+                       class="btn btn-info d-flex align-items-center"
+                       aria-label="Confirmar cita médica">
+                        <i class="fas fa-calendar-check me-2" aria-hidden="true"></i> 
+                        Confirmar
+                    </a>
+                {% endif %}
+                
+                <button type="button" 
+                        class="btn btn-outline-secondary d-flex align-items-center"
+                        onclick="window.print()"
+                        aria-label="Imprimir detalles de la cita">
+                    <i class="fas fa-print me-2" aria-hidden="true"></i> 
+                    Imprimir
+                </button>
+                
+                <button type="button" 
+                        class="btn btn-outline-danger d-flex align-items-center"
+                        data-bs-toggle="modal" 
+                        data-bs-target="#eliminarModal"
+                        aria-label="Eliminar cita médica">
+                    <i class="fas fa-trash me-2" aria-hidden="true"></i> 
+                    Eliminar
+                </button>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" id="eliminarModal" tabindex="-1" aria-labelledby="eliminarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="eliminarModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro de que desea eliminar esta cita médica?</p>
+                <div class="alert alert-warning" role="alert">
+                    <strong>Atención:</strong> Esta acción no se puede deshacer.
+                </div>
+                <div class="bg-light p-3 rounded">
+                    <strong>Detalles de la cita:</strong><br>
+                    <small class="text-muted">
+                        {{ cita.mascota.nombre }} - {{ cita.fecha|date:"d/m/Y H:i" }}<br>
+                        {{ cita.motivo|truncatechars:50 }}
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2" aria-hidden="true"></i>
+                    Cancelar
+                </button>
+                <a href="{% url 'citas_medicas:eliminar' cita.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-2" aria-hidden="true"></i>
+                    Eliminar Cita
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.info-section {
+    padding: 1rem 0;
+}
+
+.badge {
+    font-size: 0.9rem;
+}
+
+@media print {
+    .btn, nav, button {
+        display: none !important;
+    }
+    
+    .card-custom {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    .container {
+        max-width: 100% !important;
+    }
+    
+    .page-title {
+        color: #000 !important;
+        font-size: 1.5rem !important;
+    }
+    
+    .info-section h2 {
+        color: #000 !important;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+@media (max-width: 768px) {
+    .d-flex.flex-wrap.gap-2 {
+        flex-direction: column;
+    }
+    
+    .d-flex.flex-wrap.gap-2 > * {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .modal-dialog {
+        margin: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mejorar accesibilidad del modal
+    const eliminarModal = document.getElementById('eliminarModal');
+    if (eliminarModal) {
+        eliminarModal.addEventListener('shown.bs.modal', function () {
+            this.querySelector('.btn-outline-secondary').focus();
+        });
+    }
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+P para imprimir
+        if (e.ctrlKey && e.key === 'p') {
+            e.preventDefault();
+            window.print();
+        }
+        
+        // Escape para volver
+        if (e.key === 'Escape' && !document.querySelector('.modal.show')) {
+            const backBtn = document.querySelector('a[href*="lista"]');
+            if (backBtn) {
+                window.location.href = backBtn.href;
+            }
+        }
+    });
+    
+    // Animación de entrada suave
+    const main = document.querySelector('main');
+    if (main) {
+        main.style.opacity = '0';
+        main.style.transform = 'translateY(20px)';
+        main.style.transition = 'all 0.3s ease';
+        
+        setTimeout(() => {
+            main.style.opacity = '1';
+            main.style.transform = 'translateY(0)';
+        }, 100);
+    }
+});
+</script>
+{% endblock %}

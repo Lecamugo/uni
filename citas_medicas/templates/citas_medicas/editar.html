@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Cita Médica - Salud Peluda{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h1 class="mb-4">Editar Cita Médica</h1>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                    <a href="{% url 'citas_medicas:lista' %}" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

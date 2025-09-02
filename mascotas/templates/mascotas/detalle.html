@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ mascota.nombre }} - Salud Peluda{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="page-title">
+                    <i class="fas fa-heart me-2"></i>
+                    {{ mascota.nombre }}
+                </h2>
+                <div>
+                    <a href="{% url 'mascotas:editar' mascota.pk %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-edit me-2"></i>
+                        Editar
+                    </a>
+                    <a href="{% url 'mascotas:lista' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Volver
+                    </a>
+                </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card-custom mb-4">
+                <h5 class="mb-4">
+                    <i class="fas fa-info-circle me-2" style="color: var(--primary-blue);"></i>
+                    Información General
+                </h5>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <strong>Cliente:</strong>
+                            <span>{{ mascota.cliente.nombre_completo }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Especie:</strong>
+                            <span class="badge badge-light">{{ mascota.get_especie_display }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Raza:</strong>
+                            <span>{{ mascota.raza }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Sexo:</strong>
+                            <span>{{ mascota.get_sexo_display }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <strong>Fecha de Nacimiento:</strong>
+                            <span>{{ mascota.fecha_nacimiento|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Edad:</strong>
+                            <span>{{ mascota.edad_anos }} años</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Peso:</strong>
+                            <span>{{ mascota.peso }} kg</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Color:</strong>
+                            <span>{{ mascota.color }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if mascota.microchip %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="detail-item">
+                            <strong>Microchip:</strong>
+                            <span class="badge bg-success">{{ mascota.microchip }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if mascota.observaciones %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="detail-item">
+                            <strong>Observaciones:</strong>
+                            <p class="mt-2 text-muted">{{ mascota.observaciones }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row mt-3 pt-3 border-top">
+                    <div class="col-12">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            Registrado el {{ mascota.fecha_registro|date:"d/m/Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-custom">
+                <h6 class="mb-3">
+                    <i class="fas fa-tools me-2" style="color: var(--primary-blue);"></i>
+                    Acciones Rápidas
+                </h6>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'citas_medicas:crear' %}?mascota={{ mascota.pk }}" class="btn btn-outline-primary">
+                        <i class="fas fa-stethoscope me-2"></i>
+                        Nueva Cita Médica
+                    </a>
+                    <a href="{% url 'spa_peludo:crear' %}?mascota={{ mascota.pk }}" class="btn btn-outline-info">
+                        <i class="fas fa-spa me-2"></i>
+                        Nueva Cita Spa
+                    </a>
+                    <hr>
+                    <a href="{% url 'mascotas:editar' mascota.pk %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit me-2"></i>
+                        Editar Información
+                    </a>
+                    <a href="{% url 'mascotas:eliminar' mascota.pk %}" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>
+                        Eliminar Mascota
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-custom mt-4">
+                <h6 class="mb-3">
+                    <i class="fas fa-chart-line me-2" style="color: var(--primary-blue);"></i>
+                    Estadísticas
+                </h6>
+                
+                <div class="stat-item">
+                    <span class="stat-label">Total Citas Médicas:</span>
+                    <span class="stat-value">{{ mascota.citas_medicas.count }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Citas Spa:</span>
+                    <span class="stat-value">{{ mascota.citas_spa.count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.detail-item {
+    margin-bottom: 1rem;
+}
+
+.detail-item strong {
+    color: var(--primary-blue);
+    display: inline-block;
+    min-width: 140px;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #6c757d;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: var(--primary-blue);
+}
+
+.badge-light {
+    background-color: #e9ecef;
+    color: #495057;
+}
+</style>
+{% endblock %}

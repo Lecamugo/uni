@@ -1,0 +1,690 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Salud Peluda{% endblock %}
+
+{% block content %}
+<!-- Header con animación suave -->
+
+<div class="page-header mb-4">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="content-title mb-2">Dashboard</h1>
+            <p class="content-subtitle text-muted">Resumen general del sistema</p>
+        </div>
+        <div class="d-none d-md-block">
+            <span class="badge bg-light text-dark px-3 py-2">
+                <i class="fas fa-clock me-1"></i>
+                Última actualización: <span id="current-time"></span>
+            </span>
+        </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas principales con efectos hover mejorados -->
+<div class="row mb-4 g-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="card-custom stats-card hover-lift" data-aos="fade-up" data-aos-delay="100">
+            <div class="stats-card-body text-center">
+                <div class="stats-icon-wrapper mb-3">
+                    <div class="stats-icon bg-primary-light">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                </div>
+                <div class="stats-content">
+                    <h2 class="stats-number mb-1" data-counter="{{ total_clientes }}">0</h2>
+                    <p class="stats-label mb-0">Clientes Activos</p>
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        +2.5% vs mes anterior
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="card-custom stats-card hover-lift" data-aos="fade-up" data-aos-delay="200">
+            <div class="stats-card-body text-center">
+                <div class="stats-icon-wrapper mb-3">
+                    <div class="stats-icon bg-info-light">
+                        <i class="fas fa-dog fa-2x text-info"></i>
+                    </div>
+                </div>
+                <div class="stats-content">
+                    <h2 class="stats-number mb-1" data-counter="{{ total_mascotas }}">0</h2>
+                    <p class="stats-label mb-0">Mascotas Registradas</p>
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        +5.1% vs mes anterior
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="card-custom stats-card hover-lift" data-aos="fade-up" data-aos-delay="300">
+            <div class="stats-card-body text-center">
+                <div class="stats-icon-wrapper mb-3">
+                    <div class="stats-icon bg-warning-light">
+                        <i class="fas fa-stethoscope fa-2x text-warning"></i>
+                    </div>
+                </div>
+                <div class="stats-content">
+                    <h2 class="stats-number mb-1" data-counter="{{ citas_medicas_hoy }}">0</h2>
+                    <p class="stats-label mb-0">Citas Médicas Hoy</p>
+                    <small class="text-{% if citas_medicas_hoy > 0 %}info{% else %}muted{% endif %}">
+                        <i class="fas fa-calendar-day me-1"></i>
+                        {% if citas_medicas_hoy > 0 %}Día activo{% else %}Sin citas{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="card-custom stats-card hover-lift" data-aos="fade-up" data-aos-delay="400">
+            <div class="stats-card-body text-center">
+                <div class="stats-icon-wrapper mb-3">
+                    <div class="stats-icon bg-success-light">
+                        <i class="fas fa-spa fa-2x text-success"></i>
+                    </div>
+                </div>
+                <div class="stats-content">
+                    <h2 class="stats-number mb-1" data-counter="{{ citas_spa_hoy }}">0</h2>
+                    <p class="stats-label mb-0">Citas Spa Hoy</p>
+                    <small class="text-{% if citas_spa_hoy > 0 %}info{% else %}muted{% endif %}">
+                        <i class="fas fa-spa me-1"></i>
+                        {% if citas_spa_hoy > 0 %}Día relajante{% else %}Sin servicios{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos rápidos mejorados -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card-custom" data-aos="fade-up" data-aos-delay="500">
+            <div class="card-header-custom">
+                <h4 class="mb-0">
+                    <i class="fas fa-rocket me-2 text-primary"></i>
+                    Accesos Rápidos
+                </h4>
+                <small class="text-muted">Acciones más utilizadas</small>
+            </div>
+            <div class="card-body-custom">
+                <div class="row g-3">
+                    <div class="col-lg-4 col-md-6">
+                        <a href="{% url 'clientes:crear' %}" class="quick-action-btn">
+                            <div class="quick-action-content">
+                                <div class="quick-action-icon bg-primary-light">
+                                    <i class="fas fa-user-plus text-primary"></i>
+                                </div>
+                                <div class="quick-action-text">
+                                    <h6 class="mb-1">Nuevo Cliente</h6>
+                                    <small class="text-muted">Registrar cliente</small>
+                                </div>
+                            </div>
+                            <div class="quick-action-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-lg-4 col-md-6">
+                        <a href="{% url 'mascotas:crear' %}" class="quick-action-btn">
+                            <div class="quick-action-content">
+                                <div class="quick-action-icon bg-info-light">
+                                    <i class="fas fa-plus text-info"></i>
+                                </div>
+                                <div class="quick-action-text">
+                                    <h6 class="mb-1">Nueva Mascota</h6>
+                                    <small class="text-muted">Registrar mascota</small>
+                                </div>
+                            </div>
+                            <div class="quick-action-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-lg-4 col-md-6">
+                        <a href="{% url 'citas_medicas:crear' %}" class="quick-action-btn">
+                            <div class="quick-action-content">
+                                <div class="quick-action-icon bg-warning-light">
+                                    <i class="fas fa-calendar-plus text-warning"></i>
+                                </div>
+                                <div class="quick-action-text">
+                                    <h6 class="mb-1">Nueva Cita Médica</h6>
+                                    <small class="text-muted">Agendar consulta</small>
+                                </div>
+                            </div>
+                            <div class="quick-action-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de próximas citas mejorada -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-custom h-100" data-aos="fade-up" data-aos-delay="600">
+            <div class="card-header-custom">
+                <h5 class="mb-0">
+                    <i class="fas fa-stethoscope me-2 text-warning"></i>
+                    Próximas Citas Médicas
+                </h5>
+                {% if proximas_citas_medicas %}
+                    <span class="badge bg-warning-light text-warning">
+                        {{ proximas_citas_medicas|length }} pendiente{{ proximas_citas_medicas|length|pluralize }}
+                    </span>
+                {% endif %}
+            </div>
+            <div class="card-body-custom">
+                {% if proximas_citas_medicas %}
+                    <div class="appointments-list">
+                        {% for cita in proximas_citas_medicas %}
+                        <div class="appointment-item">
+                            <div class="appointment-avatar">
+                                <div class="avatar-placeholder bg-warning-light">
+                                    <i class="fas fa-paw text-warning"></i>
+                                </div>
+                            </div>
+                            <div class="appointment-details">
+                                <h6 class="appointment-title mb-1">{{ cita.mascota.nombre }}</h6>
+                                <p class="appointment-subtitle mb-1">{{ cita.cliente.nombre_completo }}</p>
+                                <small class="appointment-type">
+                                    <i class="fas fa-tag me-1"></i>
+                                    {{ cita.tipo|title }}
+                                </small>
+                            </div>
+                            <div class="appointment-time">
+                                <span class="time-badge bg-warning-light text-warning">
+                                    {{ cita.fecha|date:"d/m" }}<br>
+                                    <small>{{ cita.fecha|date:"H:i" }}</small>
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="card-footer-custom">
+                        <a href="{% url 'citas_medicas:lista' %}" class="btn-outline-custom w-100">
+                            <i class="fas fa-eye me-2"></i>
+                            Ver todas las citas médicas
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-calendar-times text-muted"></i>
+                        </div>
+                        <p class="empty-state-text">No hay citas médicas programadas en los próximos días.</p>
+                        <a href="{% url 'citas_medicas:crear' %}" class="btn-primary-custom">
+                            <i class="fas fa-plus me-2"></i>
+                            Agendar primera cita
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card-custom h-100" data-aos="fade-up" data-aos-delay="700">
+            <div class="card-header-custom">
+                <h5 class="mb-0">
+                    <i class="fas fa-spa me-2 text-success"></i>
+                    Próximas Citas Spa
+                </h5>
+                {% if proximas_citas_spa %}
+                    <span class="badge bg-success-light text-success">
+                        {{ proximas_citas_spa|length }} pendiente{{ proximas_citas_spa|length|pluralize }}
+                    </span>
+                {% endif %}
+            </div>
+            <div class="card-body-custom">
+                {% if proximas_citas_spa %}
+                    <div class="appointments-list">
+                        {% for cita in proximas_citas_spa %}
+                        <div class="appointment-item">
+                            <div class="appointment-avatar">
+                                <div class="avatar-placeholder bg-success-light">
+                                    <i class="fas fa-spa text-success"></i>
+                                </div>
+                            </div>
+                            <div class="appointment-details">
+                                <h6 class="appointment-title mb-1">{{ cita.mascota.nombre }}</h6>
+                                <p class="appointment-subtitle mb-1">{{ cita.cliente.nombre_completo }}</p>
+                                <small class="appointment-type">
+                                    <i class="fas fa-sparkles me-1"></i>
+                                    Servicio de spa
+                                </small>
+                            </div>
+                            <div class="appointment-time">
+                                <span class="time-badge bg-success-light text-success">
+                                    {{ cita.fecha|date:"d/m" }}<br>
+                                    <small>{{ cita.fecha|date:"H:i" }}</small>
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="card-footer-custom">
+                        <a href="{% url 'spa_peludo:lista' %}" class="btn-outline-custom w-100">
+                            <i class="fas fa-eye me-2"></i>
+                            Ver todas las citas spa
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-spa text-muted"></i>
+                        </div>
+                        <p class="empty-state-text">No hay citas de spa programadas en los próximos días.</p>
+                        <a href="{% url 'spa_peludo:crear' %}" class="btn-primary-custom">
+                            <i class="fas fa-plus me-2"></i>
+                            Agendar primera cita
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS adicional para las mejoras -->
+<style>
+/* Animaciones y transiciones */
+
+.page-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* Tarjetas de estadísticas mejoradas */
+.stats-card {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    background: linear-gradient(135deg, #fff 0%, #f8f9fc 100%);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-blue), var(--accent-blue));
+}
+
+.stats-card-body {
+    padding: 2rem 1.5rem;
+}
+
+.stats-icon-wrapper {
+    position: relative;
+}
+
+.stats-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-icon::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.stats-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.stats-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.95rem;
+}
+
+/* Colores de fondo suaves */
+.bg-primary-light { background-color: rgba(74, 144, 226, 0.1); }
+.bg-info-light { background-color: rgba(23, 162, 184, 0.1); }
+.bg-warning-light { background-color: rgba(255, 193, 7, 0.1); }
+.bg-success-light { background-color: rgba(40, 167, 69, 0.1); }
+
+/* Headers de tarjetas mejorados */
+.card-header-custom {
+    padding: 1.5rem 1.5rem 0;
+    background: none;
+    border: none;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+.card-body-custom {
+    padding: 1.5rem;
+}
+
+.card-footer-custom {
+    padding: 0 1.5rem 1.5rem;
+    background: none;
+    border: none;
+}
+
+/* Botones de acción rápida */
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem;
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(74, 144, 226, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.quick-action-btn:hover::before {
+    left: 100%;
+}
+
+.quick-action-btn:hover {
+    border-color: var(--primary-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    color: inherit;
+    text-decoration: none;
+}
+
+.quick-action-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.quick-action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.quick-action-text h6 {
+    font-weight: 600;
+    margin: 0;
+}
+
+.quick-action-arrow {
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.quick-action-btn:hover .quick-action-arrow {
+    opacity: 1;
+    transform: translateX(5px);
+}
+
+/* Lista de citas mejorada */
+.appointments-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.appointment-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f1f3f4;
+    transition: all 0.3s ease;
+}
+
+.appointment-item:last-child {
+    border-bottom: none;
+}
+
+.appointment-item:hover {
+    background: #f8f9fa;
+    margin: 0 -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    border-radius: 8px;
+}
+
+.appointment-avatar {
+    flex-shrink: 0;
+}
+
+.avatar-placeholder {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.appointment-details {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.appointment-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.appointment-subtitle {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.appointment-type {
+    color: #8e9297;
+    font-size: 0.85rem;
+}
+
+.appointment-time {
+    flex-shrink: 0;
+}
+
+.time-badge {
+    padding: 0.5rem;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+/* Estados vacíos */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.empty-state-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.empty-state-text {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* Animación de contador */
+.stats-number[data-counter] {
+    animation: countUp 2s ease-out;
+}
+
+@keyframes countUp {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Responsividad mejorada */
+@media (max-width: 768px) {
+    .stats-card-body {
+        padding: 1.5rem 1rem;
+    }
+    
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+    }
+    
+    .quick-action-btn {
+        padding: 1rem;
+    }
+    
+    .quick-action-icon {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .appointment-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .appointment-time {
+        align-self: flex-end;
+    }
+}
+</style>
+
+<!-- JavaScript para funcionalidades adicionales -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Actualizar hora actual
+    function updateCurrentTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('es-ES', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        const timeElement = document.getElementById('current-time');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+    
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 60000); // Actualizar cada minuto
+    
+    // Animación de contadores
+    function animateCounters() {
+        const counters = document.querySelectorAll('[data-counter]');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-counter'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                counter.textContent = Math.floor(current);
+            }, 16);
+        });
+    }
+    
+    // Iniciar animación de contadores cuando sea visible
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    const statsSection = document.querySelector('.row:has(.stats-card)');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+});
+</script>
+{% endblock %}

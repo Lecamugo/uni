@@ -1,0 +1,1146 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - Salud Peluda{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="page-header mb-4">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">
+                    <i class="fas fa-users text-primary"></i>
+                    Clientes
+                </h1>
+                <p class="page-subtitle text-muted mb-0">
+                    Gestión completa de clientes y propietarios de mascotas
+                </p>
+            </div>
+            <div class="header-stats d-none d-lg-flex">
+                <div class="stat-card me-3">
+                    <div class="stat-number">{{ clientes|length }}</div>
+                    <div class="stat-label">Total Clientes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+    <div class="container-fluid mb-4">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show custom-alert" role="alert">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Action Bar -->
+<div class="container-fluid mb-4">
+    <div class="action-bar">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="action-buttons">
+                <a href="{% url 'clientes:crear' %}" class="btn btn-primary btn-action">
+                    <i class="fas fa-plus me-2"></i>Nuevo Cliente
+                </a>
+                <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filtrosModal">
+                    <i class="fas fa-filter me-2"></i>Filtros
+                </button>
+                <button class="btn btn-outline-info" onclick="exportarClientes()">
+                    <i class="fas fa-download me-2"></i>Exportar
+                </button>
+            </div>
+            <div class="view-controls">
+                <div class="btn-group btn-group-sm" role="group">
+                    <input type="radio" class="btn-check" name="view" id="view-table" checked>
+                    <label class="btn btn-outline-secondary" for="view-table">
+                        <i class="fas fa-table"></i>
+                    </label>
+                    <input type="radio" class="btn-check" name="view" id="view-grid">
+                    <label class="btn btn-outline-secondary" for="view-grid">
+                        <i class="fas fa-th"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="container-fluid mb-4">
+    <div class="search-section">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="form-control" placeholder="Buscar por nombre, email, teléfono o dirección..." id="searchInput">
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="quick-filters d-flex gap-2 mt-3 mt-lg-0">
+                    <button class="btn btn-sm btn-outline-primary filter-btn active" data-filter="all">
+                        <i class="fas fa-users me-1"></i>Todos
+                    </button>
+                    <button class="btn btn-sm btn-outline-success filter-btn" data-filter="activos">
+                        <i class="fas fa-user-check me-1"></i>Activos
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="nuevos">
+                        <i class="fas fa-user-plus me-1"></i>Nuevos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Section -->
+<div class="container-fluid">
+    <div class="content-section">
+        {% if clientes %}
+            <!-- Table View -->
+            <div id="table-view" class="view-content">
+                <div class="card-custom">
+                    <div class="table-responsive">
+                        <table class="table table-hover clientes-table">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="sortable" data-sort="nombre">
+                                        Cliente <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="email">
+                                        Contacto <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>Ubicación</th>
+                                    <th class="sortable" data-sort="mascotas">
+                                        Mascotas <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="registro">
+                                        Registro <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cliente in clientes %}
+                                <tr class="cliente-row" 
+                                    data-nombre="{{ cliente.nombre_completo|lower }}" 
+                                    data-email="{{ cliente.email|lower }}" 
+                                    data-telefono="{{ cliente.telefono|default:''|lower }}"
+                                    data-direccion="{{ cliente.direccion|default:''|lower }}">
+                                    <td>
+                                        <div class="client-profile">
+                                            <div class="client-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="client-info">
+                                                <div class="client-name">{{ cliente.nombre_completo }}</div>
+                                                <small class="text-muted">ID: #{{ cliente.pk|stringformat:"04d" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="contact-info">
+                                            <div class="contact-email">
+                                                <i class="fas fa-envelope me-1 text-muted"></i>
+                                                {{ cliente.email|default:"Sin email" }}
+                                            </div>
+                                            <div class="contact-phone">
+                                                <i class="fas fa-phone me-1 text-muted"></i>
+                                                {{ cliente.telefono|default:"Sin teléfono" }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="location-info">
+                                            {% if cliente.direccion %}
+                                                <i class="fas fa-map-marker-alt me-1 text-muted"></i>
+                                                <span class="location-text">{{ cliente.direccion|truncatechars:30 }}</span>
+                                            {% else %}
+                                                <span class="text-muted">Sin dirección</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="pets-info">
+                                            <span class="pets-count">{{ cliente.mascotas.count }}</span>
+                                            <small class="text-muted d-block">
+                                                {% if cliente.mascotas.count == 1 %}mascota{% else %}mascotas{% endif %}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="date-info">
+                                            <div class="date-primary">{{ cliente.fecha_registro|date:"d/m/Y" }}</div>
+                                            <small class="text-muted">{{ cliente.fecha_registro|timesince }} atrás</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="action-buttons">
+                                            <a href="{% url 'clientes:detalle' cliente.pk %}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="Ver perfil completo">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'clientes:editar' cliente.pk %}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar información">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                        type="button" 
+                                                        data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-paw me-2"></i>Ver Mascotas</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-history me-2"></i>Historial</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-invoice me-2"></i>Facturación</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <a class="dropdown-item text-danger" 
+                                                           href="{% url 'clientes:eliminar' cliente.pk %}"
+                                                           onclick="return confirm('¿Estás seguro de eliminar a {{ cliente.nombre_completo }}?')">
+                                                            <i class="fas fa-trash me-2"></i>Eliminar
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid View -->
+            <div id="grid-view" class="view-content d-none">
+                <div class="row">
+                    {% for cliente in clientes %}
+                    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                        <div class="client-card card h-100">
+                            <div class="card-header client-card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="client-avatar-large">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    {% if cliente.is_active %}
+                                        <span class="status-badge badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="status-badge badge bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title client-name-large">{{ cliente.nombre_completo }}</h5>
+                                <div class="client-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-envelope text-muted me-2"></i>
+                                        <span>{{ cliente.email|default:"Sin email" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-phone text-muted me-2"></i>
+                                        <span>{{ cliente.telefono|default:"Sin teléfono" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-paw text-muted me-2"></i>
+                                        <span>{{ cliente.mascotas.count }} mascotas</span>
+                                    </div>
+                                    {% if cliente.direccion %}
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                                        <span>{{ cliente.direccion|truncatechars:25 }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ cliente.fecha_registro|date:"d/m/Y" }}
+                                    </small>
+                                    <div class="card-actions">
+                                        <a href="{% url 'clientes:detalle' cliente.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'clientes:editar' cliente.pk %}" 
+                                           class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <div class="pagination-section mt-4">
+                <nav aria-label="Navegación de páginas">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="fas fa-chevron-left me-1"></i>Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                    Siguiente<i class="fas fa-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="empty-title">¡Comienza a gestionar clientes!</h3>
+                <p class="empty-description">
+                    No hay clientes registrados aún. Registra el primer cliente y comienza a 
+                    brindar el mejor servicio veterinario.
+                </p>
+                <div class="empty-actions">
+                    <a href="{% url 'clientes:crear' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Registrar Primer Cliente
+                    </a>
+                    <button class="btn btn-outline-secondary btn-lg ms-2" data-bs-toggle="modal" data-bs-target="#importModal">
+                        <i class="fas fa-upload me-2"></i>Importar Datos
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal de Filtros -->
+<div class="modal fade" id="filtrosModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter me-2"></i>Filtros Avanzados
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="filtrosForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select" name="estado">
+                                <option value="">Todos los estados</option>
+                                <option value="activo">Activos</option>
+                                <option value="inactivo">Inactivos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Número de Mascotas</label>
+                            <select class="form-select" name="mascotas">
+                                <option value="">Cualquier cantidad</option>
+                                <option value="0">Sin mascotas</option>
+                                <option value="1">1 mascota</option>
+                                <option value="2-5">2-5 mascotas</option>
+                                <option value="5+">Más de 5 mascotas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de registro desde</label>
+                            <input type="date" class="form-control" name="fecha_desde">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de registro hasta</label>
+                            <input type="date" class="form-control" name="fecha_hasta">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <label class="form-label">Ciudad</label>
+                            <input type="text" class="form-control" name="ciudad" placeholder="Filtrar por ciudad">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-warning" onclick="limpiarFiltros()">Limpiar</button>
+                <button type="button" class="btn btn-primary" onclick="aplicarFiltros()">Aplicar Filtros</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Importación -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-upload me-2"></i>Importar Clientes
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-file-csv fa-3x text-primary mb-3"></i>
+                    <p>Importa múltiples clientes desde un archivo CSV</p>
+                    <input type="file" class="form-control" accept=".csv">
+                    <small class="text-muted mt-2 d-block">
+                        <a href="#" class="text-decoration-none">Descargar plantilla CSV</a>
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary">Importar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos personalizados para clientes */
+.page-header {
+    background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+    padding: 2rem;
+    border-radius: 12px;
+}
+
+.page-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+.header-stats .stat-card {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+    min-width: 100px;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.custom-alert {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.action-bar {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.btn-action {
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    z-index: 2;
+}
+
+.search-box input {
+    padding-left: 45px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+}
+
+.quick-filters .filter-btn {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.quick-filters .filter-btn.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.clientes-table {
+    font-size: 0.9rem;
+}
+
+.table-header th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.sortable {
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.sortable:hover {
+    color: #007bff;
+}
+
+.client-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.client-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.client-name {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.contact-info .contact-email,
+.contact-info .contact-phone {
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.location-text {
+    font-size: 0.9rem;
+    color: #495057;
+}
+
+.pets-count {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+.date-primary {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.status-badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.client-card {
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.client-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.client-card-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.client-avatar-large {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.client-name-large {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.client-details .detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: #007bff;
+    margin-bottom: 2rem;
+}
+
+.empty-title {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.empty-description {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .header-stats {
+        display: none !important;
+    }
+    
+    .action-buttons {
+        flex-wrap: wrap;
+    }
+    
+    .client-profile {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// JavaScript para funcionalidad interactiva de clientes
+document.addEventListener('DOMContentLoaded', function() {
+    // Variables globales
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const clienteRows = document.querySelectorAll('.cliente-row');
+    const clientCards = document.querySelectorAll('.client-card');
+    const viewTable = document.getElementById('view-table');
+    const viewGrid = document.getElementById('view-grid');
+    const tableView = document.getElementById('table-view');
+    const gridView = document.getElementById('grid-view');
+    const sortableHeaders = document.querySelectorAll('.sortable');
+    
+    let currentFilter = 'all';
+    let currentSort = { column: null, direction: 'asc' };
+
+    // Funcionalidad de búsqueda
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            filterContent(searchTerm, currentFilter);
+        });
+    }
+
+    // Filtros rápidos
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            currentFilter = this.dataset.filter;
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            filterContent(searchTerm, currentFilter);
+        });
+    });
+
+    // Cambio de vista
+    if (viewTable && viewGrid) {
+        viewTable.addEventListener('change', function() {
+            if (this.checked) {
+                showTableView();
+            }
+        });
+
+        viewGrid.addEventListener('change', function() {
+            if (this.checked) {
+                showGridView();
+            }
+        });
+    }
+
+    // Ordenamiento de tabla
+    sortableHeaders.forEach(header => {
+        header.addEventListener('click', function() {
+            const column = this.dataset.sort;
+            sortTable(column);
+        });
+    });
+
+    // Funciones principales
+    function filterContent(searchTerm, filter) {
+        // Filtrar filas de tabla
+        clienteRows.forEach(row => {
+            const matchesSearch = matchesSearchTerm(row, searchTerm);
+            const matchesFilter = matchesFilterCriteria(row, filter);
+            
+            if (matchesSearch && matchesFilter) {
+                row.style.display = '';
+                row.classList.add('fade-in');
+            } else {
+                row.style.display = 'none';
+                row.classList.remove('fade-in');
+            }
+        });
+
+        // Filtrar tarjetas de grid
+        clientCards.forEach(card => {
+            const matchesSearch = matchesSearchTermCard(card, searchTerm);
+            const matchesFilter = matchesFilterCriteriaCard(card, filter);
+            
+            if (matchesSearch && matchesFilter) {
+                card.parentElement.style.display = '';
+                card.classList.add('fade-in');
+            } else {
+                card.parentElement.style.display = 'none';
+                card.classList.remove('fade-in');
+            }
+        });
+
+        updateResultsCount();
+    }
+
+    function matchesSearchTerm(row, searchTerm) {
+        if (!searchTerm) return true;
+        
+        const nombre = row.dataset.nombre || '';
+        const email = row.dataset.email || '';
+        const telefono = row.dataset.telefono || '';
+        const direccion = row.dataset.direccion || '';
+        
+        return nombre.includes(searchTerm) || 
+               email.includes(searchTerm) || 
+               telefono.includes(searchTerm) || 
+               direccion.includes(searchTerm);
+    }
+
+    function matchesSearchTermCard(card, searchTerm) {
+        if (!searchTerm) return true;
+        
+        const cardText = card.innerText.toLowerCase();
+        return cardText.includes(searchTerm);
+    }
+
+    function matchesFilterCriteria(row, filter) {
+        if (filter === 'all') return true;
+        
+        const statusBadge = row.querySelector('.status-badge');
+        const isActive = statusBadge && statusBadge.classList.contains('bg-success');
+        const registrationDate = row.querySelector('.date-primary');
+        
+        switch (filter) {
+            case 'activos':
+                return isActive;
+            case 'nuevos':
+                return isNewClient(registrationDate);
+            default:
+                return true;
+        }
+    }
+
+    function matchesFilterCriteriaCard(card, filter) {
+        if (filter === 'all') return true;
+        
+        const statusBadge = card.querySelector('.status-badge');
+        const isActive = statusBadge && statusBadge.classList.contains('bg-success');
+        const registrationDate = card.querySelector('.card-footer small');
+        
+        switch (filter) {
+            case 'activos':
+                return isActive;
+            case 'nuevos':
+                return isNewClient(registrationDate);
+            default:
+                return true;
+        }
+    }
+
+    function isNewClient(dateElement) {
+        if (!dateElement) return false;
+        
+        const dateText = dateElement.textContent;
+        const dateMatch = dateText.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        
+        if (!dateMatch) return false;
+        
+        const clientDate = new Date(dateMatch[3], dateMatch[2] - 1, dateMatch[1]);
+        const currentDate = new Date();
+        const thirtyDaysAgo = new Date(currentDate.getTime() - (30 * 24 * 60 * 60 * 1000));
+        
+        return clientDate >= thirtyDaysAgo;
+    }
+
+    function showTableView() {
+        if (tableView && gridView) {
+            tableView.classList.remove('d-none');
+            gridView.classList.add('d-none');
+        }
+    }
+
+    function showGridView() {
+        if (tableView && gridView) {
+            tableView.classList.add('d-none');
+            gridView.classList.remove('d-none');
+        }
+    }
+
+    function sortTable(column) {
+        const table = document.querySelector('.clientes-table tbody');
+        if (!table) return;
+
+        const rows = Array.from(table.querySelectorAll('tr'));
+        
+        // Determinar dirección de ordenamiento
+        if (currentSort.column === column) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.column = column;
+            currentSort.direction = 'asc';
+        }
+
+        // Actualizar iconos de ordenamiento
+        updateSortIcons(column, currentSort.direction);
+
+        // Ordenar filas
+        rows.sort((a, b) => {
+            let aValue = getSortValue(a, column);
+            let bValue = getSortValue(b, column);
+
+            if (currentSort.direction === 'desc') {
+                [aValue, bValue] = [bValue, aValue];
+            }
+
+            if (typeof aValue === 'string' && typeof bValue === 'string') {
+                return aValue.localeCompare(bValue);
+            }
+            
+            return aValue - bValue;
+        });
+
+        // Reorganizar tabla
+        rows.forEach(row => table.appendChild(row));
+    }
+
+    function getSortValue(row, column) {
+        switch (column) {
+            case 'nombre':
+                return row.dataset.nombre || '';
+            case 'email':
+                return row.dataset.email || '';
+            case 'mascotas':
+                const petsCount = row.querySelector('.pets-count');
+                return parseInt(petsCount?.textContent || '0');
+            case 'registro':
+                const dateElement = row.querySelector('.date-primary');
+                if (!dateElement) return 0;
+                
+                const dateText = dateElement.textContent;
+                const dateMatch = dateText.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                
+                if (!dateMatch) return 0;
+                
+                const date = new Date(dateMatch[3], dateMatch[2] - 1, dateMatch[1]);
+                return date.getTime();
+            default:
+                return '';
+        }
+    }
+
+    function updateSortIcons(activeColumn, direction) {
+        sortableHeaders.forEach(header => {
+            const icon = header.querySelector('i');
+            if (!icon) return;
+
+            if (header.dataset.sort === activeColumn) {
+                icon.className = direction === 'asc' ? 'fas fa-sort-up ms-1' : 'fas fa-sort-down ms-1';
+                header.style.color = '#007bff';
+            } else {
+                icon.className = 'fas fa-sort ms-1';
+                header.style.color = '';
+            }
+        });
+    }
+
+    function updateResultsCount() {
+        const visibleRows = document.querySelectorAll('.cliente-row:not([style*="display: none"])');
+        const totalRows = document.querySelectorAll('.cliente-row');
+        
+        // Actualizar contador si existe
+        const resultsCounter = document.getElementById('results-counter');
+        if (resultsCounter) {
+            resultsCounter.textContent = `Mostrando ${visibleRows.length} de ${totalRows.length} clientes`;
+        }
+    }
+
+    // Animaciones de entrada
+    function addFadeInAnimation() {
+        const style = document.createElement('style');
+        style.textContent = `
+            .fade-in {
+                animation: fadeIn 0.3s ease-in;
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    addFadeInAnimation();
+});
+
+// Funciones globales para modales y acciones
+function aplicarFiltros() {
+    const form = document.getElementById('filtrosForm');
+    const formData = new FormData(form);
+    
+    // Construir parámetros de URL
+    const params = new URLSearchParams();
+    for (let [key, value] of formData.entries()) {
+        if (value.trim()) {
+            params.append(key, value);
+        }
+    }
+    
+    // Redirigir con filtros
+    const currentUrl = new URL(window.location);
+    const newUrl = `${currentUrl.pathname}?${params.toString()}`;
+    window.location.href = newUrl;
+}
+
+function limpiarFiltros() {
+    const form = document.getElementById('filtrosForm');
+    form.reset();
+    
+    // Redirigir sin parámetros
+    const currentUrl = new URL(window.location);
+    window.location.href = currentUrl.pathname;
+}
+
+function exportarClientes() {
+    // Mostrar modal de carga
+    showLoadingModal('Exportando clientes...');
+    
+    // Simular exportación (reemplazar con llamada real)
+    setTimeout(() => {
+        hideLoadingModal();
+        
+        // Crear y descargar archivo CSV de ejemplo
+        const csvContent = generateClientsCSV();
+        downloadCSV(csvContent, 'clientes.csv');
+        
+        showSuccessMessage('Clientes exportados exitosamente');
+    }, 2000);
+}
+
+function generateClientsCSV() {
+    const rows = document.querySelectorAll('.cliente-row');
+    let csv = 'Nombre,Email,Teléfono,Dirección,Mascotas,Fecha Registro,Estado\n';
+    
+    rows.forEach(row => {
+        const nombre = row.querySelector('.client-name')?.textContent || '';
+        const email = row.querySelector('.contact-email')?.textContent?.replace('Sin email', '') || '';
+        const telefono = row.querySelector('.contact-phone')?.textContent?.replace('Sin teléfono', '') || '';
+        const direccion = row.querySelector('.location-text')?.textContent || '';
+        const mascotas = row.querySelector('.pets-count')?.textContent || '0';
+        const fecha = row.querySelector('.date-primary')?.textContent || '';
+        const estado = row.querySelector('.status-badge')?.textContent?.trim() || '';
+        
+        csv += `"${nombre}","${email}","${telefono}","${direccion}","${mascotas}","${fecha}","${estado}"\n`;
+    });
+    
+    return csv;
+}
+
+function downloadCSV(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    
+    if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+}
+
+function showLoadingModal(message) {
+    const modal = document.createElement('div');
+    modal.id = 'loadingModal';
+    modal.className = 'modal fade show';
+    modal.style.display = 'block';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="mb-0">${message}</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    document.body.classList.add('modal-open');
+}
+
+function hideLoadingModal() {
+    const modal = document.getElementById('loadingModal');
+    if (modal) {
+        document.body.removeChild(modal);
+        document.body.classList.remove('modal-open');
+    }
+}
+
+function showSuccessMessage(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    // Auto-remover después de 5 segundos
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.parentNode.removeChild(alert);
+        }
+    }, 5000);
+}
+
+// Funciones de utilidad para mejorar UX
+function confirmDelete(clientName, deleteUrl) {
+    if (confirm(`¿Estás seguro de eliminar a ${clientName}? Esta acción no se puede deshacer.`)) {
+        window.location.href = deleteUrl;
+    }
+}
+
+function previewImportFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const csv = e.target.result;
+        const lines = csv.split('\n');
+        const preview = lines.slice(0, 5).join('\n');
+        
+        const previewElement = document.getElementById('import-preview');
+        if (previewElement) {
+            previewElement.textContent = preview;
+        }
+    };
+    reader.readAsText(file);
+}
+
+// Inicializar tooltips de Bootstrap si están disponibles
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+
+</script>
+
+{% endblock %}

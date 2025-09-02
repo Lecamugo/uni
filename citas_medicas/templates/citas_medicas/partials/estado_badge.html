@@ -1,0 +1,30 @@
+{% if cita.estado == "pendiente" %}
+    <span class="badge bg-warning text-dark">
+        <i class="fas fa-clock me-1"></i>
+        {{ cita.get_estado_display }}
+    </span>
+{% elif cita.estado == "confirmada" %}
+    <span class="badge bg-info">
+        <i class="fas fa-check-circle me-1"></i>
+        {{ cita.get_estado_display }}
+    </span>
+{% elif cita.estado == "en_proceso" %}
+    <span class="badge bg-primary">
+        <i class="fas fa-spinner me-1"></i>
+        {{ cita.get_estado_display }}
+    </span>
+{% elif cita.estado == "completada" %}
+    <span class="badge bg-success">
+        <i class="fas fa-check-double me-1"></i>
+        {{ cita.get_estado_display }}
+    </span>
+{% elif cita.estado == "cancelada" %}
+    <span class="badge bg-danger">
+        <i class="fas fa-times-circle me-1"></i>
+        {{ cita.get_estado_display }}
+    </span>
+{% else %}
+    <span class="badge bg-secondary">
+        {{ cita.get_estado_display|default:"Desconocido" }}
+    </span>
+{% endif %}

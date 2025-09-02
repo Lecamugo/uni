@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar {{ cliente.nombre_completo }} - Salud Peluda{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="page-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Eliminar Cliente
+                </h2>
+                <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Volver
+                </a>
+            </div>
+
+            <div class="card-custom border-danger">
+                <div class="text-center mb-4">
+                    <i class="fas fa-user fa-3x text-danger mb-3"></i>
+                    <h4 class="text-danger">¿Estás seguro?</h4>
+                    <p class="text-muted">Esta acción eliminará permanentemente el cliente y todos sus datos relacionados.</p>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-info-circle me-2"></i>Información del cliente:</h6>
+                    <ul class="mb-0">
+                        <li><strong>Nombre:</strong> {{ cliente.nombre_completo }}</li>
+                        <li><strong>Email:</strong> {{ cliente.email }}</li>
+                        <li><strong>Teléfono:</strong> {{ cliente.telefono }}</li>
+                        <li><strong>Registrado:</strong> {{ cliente.fecha_registro|date:"d/m/Y" }}</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Advertencia:</h6>
+                    <p class="mb-0">
+                        Al eliminar este cliente también se eliminarán:
+                    </p>
+                    <ul class="mb-0">
+                        <li>{{ cliente.mascotas.count }} mascota(s) registrada(s)</li>
+                        <li>Todas las citas médicas asociadas</li>
+                        <li>Todas las citas de spa asociadas</li>
+                        <li>Todo el historial médico y de servicios</li>
+                    </ul>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>
+                            Sí, Eliminar Cliente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
